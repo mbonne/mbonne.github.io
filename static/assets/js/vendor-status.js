@@ -23,6 +23,23 @@
 	const sortVendors = (vendors) =>
 		[...vendors].sort((a, b) => (RANK[a.status] ?? 2) - (RANK[b.status] ?? 2) || a.name.localeCompare(b.name));
 
+	// One open incident: title, state/components/time line, latest update, link to the vendor's page.
+	function incident(i) {
+		const box = el('div', 'vs-inc');
+		box.append(el('p', 'vs-inc-title', i.title));
+		const bits = [i.state, i.components?.join(', '), i.updated && `updated ${ago(i.updated)}`].filter(Boolean);
+		if (bits.length) box.append(el('p', 'vs-inc-meta', bits.join(' · ')));
+		if (i.update) box.append(el('p', 'vs-inc-text', i.update));
+		if (/^https?:\/\//i.test(i.link ?? '')) {
+			const a = el('a', 'vs-inc-link', 'Full incident details');
+			a.href = i.link;
+			a.rel = 'noopener';
+			a.target = '_blank';
+			box.append(a);
+		}
+		return box;
+	}
+
 	function render(root, data) {
 		const vendors = sortVendors(data.vendors);
 		const issues = vendors.filter((v) => v.status !== 'operational');
@@ -43,7 +60,10 @@
 			name.rel = 'noopener';
 			name.target = '_blank';
 			li.append(el('span', 'vs-dot'), name, el('span', 'vs-state', LABEL[v.status] ?? v.status));
-			if (v.status !== 'operational') li.append(el('p', 'vs-desc', v.description));
+			if (v.status !== 'operational') {
+				if (v.incidents?.length) li.append(...v.incidents.map(incident));
+				else li.append(el('p', 'vs-desc', v.description));
+			}
 			list.append(li);
 		}
 

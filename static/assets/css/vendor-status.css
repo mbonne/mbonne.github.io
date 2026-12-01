@@ -73,5 +73,20 @@
 .vs-state { color: var(--vs-c); font-size: 0.9rem; }
 .vs-desc { grid-column: 2 / -1; margin: 0; color: var(--vs-muted); font-size: 0.9rem; }
 
+.vs-inc {
+	grid-column: 2 / -1;
+	margin-top: 0.4rem;
+	padding: 0.6rem 0.8rem;
+	border-left: 3px solid var(--vs-c);
+	background: color-mix(in srgb, var(--vs-c) 6%, var(--vs-bg));
+	border-radius: 0 var(--vs-radius) var(--vs-radius) 0;
+	font-size: 0.9rem;
+}
+.vs-inc p { margin: 0; }
+.vs-inc-title { font-weight: 600; }
+.vs-inc-meta { color: var(--vs-muted); font-size: 0.85rem; margin-top: 0.2rem !important; }
+.vs-inc-text { margin-top: 0.4rem !important; white-space: pre-line; overflow-wrap: anywhere; }
+.vs-inc-link { display: inline-block; margin-top: 0.4rem; color: var(--vs-link); font-size: 0.85rem; }
+
 .vs-meta { margin-top: 0.8rem; color: var(--vs-muted); font-size: 0.85rem; }
 .vs-stale { color: var(--vs-warn); }
