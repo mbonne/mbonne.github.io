@@ -53,6 +53,10 @@ enableGitInfo = true
   url = "/tools/"
   weight = 4.5
 [[menus.main]]
+  name = "Status"
+  url = "/status/"
+  weight = 4.7
+[[menus.main]]
   name = "About"
   url = "/about/"
   weight = 5

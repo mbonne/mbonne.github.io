@@ -1,0 +1,4 @@
+{{/* Usage in a page: {{< vendor-status src="https://status.example.com/status.json" >}} */}}
+<link rel="stylesheet" href="{{ "assets/css/vendor-status.css" | relURL }}">
+<div class="vs" data-src="{{ .Get "src" }}" aria-live="polite" aria-busy="true"><p>Loading status...</p></div>
+<script defer src="{{ "assets/js/vendor-status.js" | relURL }}"></script>

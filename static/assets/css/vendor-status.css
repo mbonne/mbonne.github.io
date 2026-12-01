@@ -1,0 +1,77 @@
+/* Vendor status widget. Theme by overriding the --vs-* variables.
+   Each one falls back to the host site's variable (buildtestrun.com names),
+   then to a built-in Dracula default, so it matches the blog with no config. */
+.vs {
+	--vs-bg: var(--bg-alt, #1e1f29);
+	--vs-fg: var(--fg, #f8f8f2);
+	--vs-muted: var(--muted, #6272a4);
+	--vs-line: var(--line, #44475a);
+	--vs-link: var(--fg, #f8f8f2);
+	--vs-ok: var(--green, #50fa7b);
+	--vs-warn: var(--orange, #ffb86c);
+	--vs-bad: var(--red, #ff5555);
+	--vs-unknown: var(--muted, #6272a4);
+	--vs-font: var(--body-font, ui-monospace, "Cascadia Code", monospace);
+	--vs-radius: 8px;
+
+	font-family: var(--vs-font);
+	color: var(--vs-fg);
+	max-width: 48rem;
+}
+
+.vs-operational { --vs-c: var(--vs-ok); }
+.vs-degraded    { --vs-c: var(--vs-warn); }
+.vs-outage      { --vs-c: var(--vs-bad); }
+.vs-unknown     { --vs-c: var(--vs-unknown); }
+
+.vs-dot {
+	flex: none;
+	width: 0.7rem;
+	height: 0.7rem;
+	border-radius: 50%;
+	background: var(--vs-c);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--vs-c) 25%, transparent);
+}
+.vs-outage > .vs-dot { animation: vs-pulse 1.6s ease-in-out infinite; }
+@keyframes vs-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--vs-c) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .vs-outage > .vs-dot { animation: none; } }
+
+.vs-banner {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	padding: 1rem 1.2rem;
+	border-radius: var(--vs-radius);
+	border: 1px solid color-mix(in srgb, var(--vs-c) 50%, transparent);
+	background: color-mix(in srgb, var(--vs-c) 12%, var(--vs-bg));
+	font-size: 1.1rem;
+}
+
+.vs-list {
+	list-style: none;
+	margin: 1rem 0 0;
+	padding: 0;
+	border: 1px solid var(--vs-line);
+	border-radius: var(--vs-radius);
+	background: var(--vs-bg);
+	overflow: hidden;
+}
+
+.vs-row {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: 0.4rem 0.8rem;
+	padding: 0.8rem 1.2rem;
+	border-top: 1px solid var(--vs-line);
+}
+.vs-row:first-child { border-top: 0; }
+.vs-row:not(.vs-operational) { background: color-mix(in srgb, var(--vs-c) 6%, transparent); }
+
+.vs-name { color: var(--vs-link); text-decoration: none; font-weight: 600; }
+.vs-name:hover, .vs-name:focus-visible { text-decoration: underline; }
+.vs-state { color: var(--vs-c); font-size: 0.9rem; }
+.vs-desc { grid-column: 2 / -1; margin: 0; color: var(--vs-muted); font-size: 0.9rem; }
+
+.vs-meta { margin-top: 0.8rem; color: var(--vs-muted); font-size: 0.85rem; }
+.vs-stale { color: var(--vs-warn); }
