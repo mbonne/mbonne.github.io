@@ -23,6 +23,8 @@
 .vs-degraded    { --vs-c: var(--vs-warn); }
 .vs-outage      { --vs-c: var(--vs-bad); }
 .vs-unknown     { --vs-c: var(--vs-unknown); }
+/* Trouble only outside the home region: muted amber, never as loud as a local issue. */
+.vs-elsewhere   { --vs-c: color-mix(in srgb, var(--vs-warn) 45%, var(--vs-muted)); }
 
 .vs-dot {
 	flex: none;
@@ -90,3 +92,66 @@
 
 .vs-meta { margin-top: 0.8rem; color: var(--vs-muted); font-size: 0.85rem; }
 .vs-stale { color: var(--vs-warn); }
+
+/* Region map: tile grid, roughly geographic, not to scale. */
+.vs-map {
+	margin-top: 1rem;
+	padding: 1rem;
+	border: 1px solid var(--vs-line);
+	border-radius: var(--vs-radius);
+	background: var(--vs-bg);
+}
+.vs-tiles {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-auto-rows: minmax(4.2rem, auto);
+	gap: 0.5rem;
+}
+.vs-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-end;
+	gap: 0.15rem;
+	padding: 0.6rem 0.7rem;
+	border: 1px solid color-mix(in srgb, var(--vs-c) 40%, var(--vs-line));
+	border-radius: var(--vs-radius);
+	background: color-mix(in srgb, var(--vs-c) 10%, var(--vs-bg));
+	color: var(--vs-fg);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.vs-tile > .vs-dot { position: absolute; top: 0.6rem; right: 0.6rem; }
+.vs-tile:hover { background: color-mix(in srgb, var(--vs-c) 18%, var(--vs-bg)); }
+.vs-tile:focus-visible { outline: 2px solid var(--vs-link); outline-offset: 2px; }
+.vs-tile[aria-pressed="true"] { border-color: var(--vs-c); box-shadow: inset 0 0 0 1px var(--vs-c); }
+.vs-tile.vs-home { border-width: 2px; }
+.vs-tile-name { font-weight: 600; font-size: 0.9rem; }
+.vs-tile-state { color: var(--vs-c); font-size: 0.8rem; }
+.vs-tile.vs-operational .vs-tile-state { color: var(--vs-muted); }
+.vs-tile-home {
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--vs-muted);
+}
+
+.vs-region-detail { margin-top: 0.8rem; font-size: 0.9rem; }
+.vs-region-detail p { margin: 0.25rem 0; }
+.vs-region-title { font-weight: 600; }
+.vs-region-line .vs-dot { display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.5rem; vertical-align: 0.05em; }
+
+.vs-global { margin: 0.8rem 0 0; color: var(--vs-muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; }
+.vs-global-item { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--vs-fg); }
+.vs-global-item .vs-dot { width: 0.55rem; height: 0.55rem; }
+
+.vs-here { color: var(--vs-fg); }
+
+/* Narrow screens: stack tiles two-up, home first. */
+@media (max-width: 36rem) {
+	.vs-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.vs-tile { grid-column: auto !important; grid-row: auto !important; }
+	.vs-tile.vs-home { order: -1; }
+}
