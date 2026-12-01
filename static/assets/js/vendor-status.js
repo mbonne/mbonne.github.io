@@ -43,9 +43,17 @@
 	const sortVendors = (vendors, home) =>
 		[...vendors].sort((a, b) => (RANK[effective(a, home)] ?? 2) - (RANK[effective(b, home)] ?? 2) || a.name.localeCompare(b.name));
 
+	const ago = (iso, now = Date.now()) => {
+		const s = Math.max(0, Math.round((now - new Date(iso)) / 1000));
+		if (s < 60) return 'just now';
+		if (s < 3600) return `${Math.round(s / 60)} min ago`;
+		if (s < 48 * 3600) return `${Math.round(s / 3600)} h ago`;
+		return `${Math.round(s / 86400)} d ago`;
+	};
+
 	// Node test hook: no DOM, expose the pure parts and stop.
 	if (typeof document === 'undefined') {
-		globalThis.vendorStatusModel = { effective, regionStatus, sortVendors, problemRegions };
+		globalThis.vendorStatusModel = { effective, regionStatus, sortVendors, problemRegions, ago };
 		return;
 	}
 
@@ -54,13 +62,6 @@
 		if (cls) e.className = cls;
 		if (text != null) e.textContent = text;
 		return e;
-	};
-
-	const ago = (iso) => {
-		const s = Math.max(0, Math.round((Date.now() - new Date(iso)) / 1000));
-		if (s < 60) return 'just now';
-		if (s < 3600) return `${Math.round(s / 60)} min ago`;
-		return `${Math.round(s / 3600)} h ago`;
 	};
 
 	// One open incident: title, state/components/time line, latest update, link to the vendor's page.
