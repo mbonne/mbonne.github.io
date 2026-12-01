@@ -55,11 +55,14 @@
 		const list = el('ul', 'vs-list');
 		for (const v of vendors) {
 			const li = el('li', `vs-row vs-${v.status}`);
-			const name = el('a', 'vs-name', v.name);
-			if (/^https?:\/\//i.test(v.url)) name.href = v.url; // only http(s) links
-			name.rel = 'noopener';
-			name.target = '_blank';
-			li.append(el('span', 'vs-dot'), name, el('span', 'vs-state', LABEL[v.status] ?? v.status));
+			const link = /^https?:\/\//i.test(v.url ?? ''); // only http(s) links; no url = plain text
+			const name = el(link ? 'a' : 'span', 'vs-name', v.name);
+			if (link) {
+				name.href = v.url;
+				name.rel = 'noopener';
+				name.target = '_blank';
+			}
+			li.append(el('span', 'vs-dot'), name, el('span', 'vs-state', v.label ?? LABEL[v.status] ?? v.status));
 			if (v.status !== 'operational') {
 				if (v.incidents?.length) li.append(...v.incidents.map(incident));
 				else li.append(el('p', 'vs-desc', v.description));
