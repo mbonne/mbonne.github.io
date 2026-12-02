@@ -1,4 +1,4 @@
 {{/* Usage: {{< vendor-status src="https://status.example.com/status.json" home="oceania" >}}  (home optional: oceania, asia, europe, north-america, latin-america, africa, middle-east) */}}
-<link rel="stylesheet" href="{{ "assets/css/vendor-status.css" | relURL }}">
+<link rel="stylesheet" href="{{ "assets/css/vendor-status.css" | relURL }}?v={{ readFile "static/assets/css/vendor-status.css" | md5 }}">
 <div class="vs" data-src="{{ .Get "src" }}"{{ with .Get "home" }} data-home="{{ . }}"{{ end }} aria-live="polite" aria-busy="true"><p>Loading status...</p></div>
-<script defer src="{{ "assets/js/vendor-status.js" | relURL }}"></script>
+<script defer src="{{ "assets/js/vendor-status.js" | relURL }}?v={{ readFile "static/assets/js/vendor-status.js" | md5 }}"></script>
