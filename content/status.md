@@ -5,10 +5,6 @@ description: "Live status of the SaaS vendors I depend on: Cloudflare, GitHub, J
 
 {{< vendor-status src="https://status.buildtestrun.com/status.json" home="oceania" >}}
 
-## Reported by users
+## Service not listed?
 
-Vendor feeds only show what vendors confirm. For crowd-sourced user reports, check Downdetector (Australia):
-[Cloudflare](https://downdetector.com.au/status/cloudflare/) ·
-[GitHub](https://downdetector.com.au/status/github/) ·
-[Microsoft 365](https://downdetector.com.au/status/microsoft-365/) ·
-[Gmail](https://downdetector.com.au/status/gmail/)
+Check [Downdetector](https://downdetector.com) for outages across thousands of services. Its reports come from end users, not vendors, so treat them as a signal rather than confirmation. Downdetector is not affiliated with this site.
