@@ -43,17 +43,24 @@
 	const sortVendors = (vendors, home) =>
 		[...vendors].sort((a, b) => (RANK[effective(a, home)] ?? 2) - (RANK[effective(b, home)] ?? 2) || a.name.localeCompare(b.name));
 
-	const ago = (iso, now = Date.now()) => {
-		const s = Math.max(0, Math.round((now - new Date(iso)) / 1000));
-		if (s < 60) return 'just now';
-		if (s < 3600) return `${Math.round(s / 60)} min ago`;
-		if (s < 48 * 3600) return `${Math.round(s / 3600)} h ago`;
-		return `${Math.round(s / 86400)} d ago`;
+	// "2026-12-02 14:03 GMT+11" in the viewer's timezone, 24 h clock, ISO date order.
+	// Falls back to UTC if Intl cannot resolve the zone.
+	const stamp = (iso, tz) => {
+		const d = new Date(iso);
+		try {
+			return new Intl.DateTimeFormat('sv-SE', {
+				timeZone: tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+				year: 'numeric', month: '2-digit', day: '2-digit',
+				hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short',
+			}).format(d);
+		} catch {
+			return `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+		}
 	};
 
 	// Node test hook: no DOM, expose the pure parts and stop.
 	if (typeof document === 'undefined') {
-		globalThis.vendorStatusModel = { effective, regionStatus, sortVendors, problemRegions, ago };
+		globalThis.vendorStatusModel = { effective, regionStatus, sortVendors, problemRegions, stamp };
 		return;
 	}
 
@@ -64,15 +71,17 @@
 		return e;
 	};
 
-	// One open incident: title, state/components/time line, latest update, link to the vendor's page.
-	function incident(i) {
+	// Most recently updated incident only: title, vendor's update time, latest message, link.
+	// Older incidents and full notes stay on the vendor's page.
+	function incident(list) {
+		const i = [...list].sort((a, b) => new Date(b.updated ?? 0) - new Date(a.updated ?? 0))[0];
 		const box = el('div', 'vs-inc');
 		box.append(el('p', 'vs-inc-title', i.title));
-		const bits = [i.state, i.components?.join(', '), i.updated && `updated ${ago(i.updated)}`].filter(Boolean);
-		if (bits.length) box.append(el('p', 'vs-inc-meta', bits.join(' \u00b7 ')));
+		if (i.updated) box.append(el('p', 'vs-inc-meta', `Vendor update ${stamp(i.updated)}`));
 		if (i.update) box.append(el('p', 'vs-inc-text', i.update));
 		if (/^https?:\/\//i.test(i.link ?? '')) {
-			const a = el('a', 'vs-inc-link', 'Full incident details');
+			const more = list.length - 1;
+			const a = el('a', 'vs-inc-link', more ? `Details (+${more} more open on vendor site)` : 'Details on vendor site');
 			a.href = i.link;
 			a.rel = 'noopener';
 			a.target = '_blank';
@@ -105,7 +114,7 @@
 	}
 
 	// Tile map plus a detail panel for the selected region (home by default).
-	function regionMap(vendors, home, state) {
+	function regionMap(vendors, home, view, onSelect) {
 		const geo = vendors.filter((v) => v.geo);
 		if (!geo.length) return [];
 		const status = regionStatus(vendors);
@@ -116,7 +125,6 @@
 		detail.setAttribute('aria-live', 'polite');
 
 		const show = (id) => {
-			state.selected = id;
 			for (const t of grid.children) t.setAttribute('aria-pressed', String(t.dataset.region === id));
 			const rows = geo.map((v) => {
 				const p = el('p', `vs-region-line vs-${v.regions?.[id]?.status ?? 'operational'}`);
@@ -136,7 +144,7 @@
 			t.append(el('span', 'vs-dot'));
 			if (r.id === home) t.append(el('span', 'vs-tile-home', 'Home'));
 			t.append(el('span', 'vs-tile-name', r.name), el('span', 'vs-tile-state', issues ? `${issues} issue${issues === 1 ? '' : 's'}` : 'OK'));
-			t.addEventListener('click', () => show(r.id));
+			t.addEventListener('click', () => onSelect(r.id));
 			grid.append(t);
 		}
 
@@ -151,7 +159,7 @@
 		});
 
 		wrap.append(grid, detail, glob);
-		show(state.selected ?? home ?? REGIONS[0].id);
+		show(view ?? REGIONS[0].id);
 		return [wrap];
 	}
 
@@ -175,19 +183,27 @@
 			const away = regional.filter((id) => id !== home).map(regionName);
 			if (away.length) li.append(el('p', 'vs-desc', `Elsewhere: ${away.join(', ')}`));
 		}
-		if (v.incidents?.length) li.append(...v.incidents.map(incident));
+		if (v.incidents?.length) li.append(incident(v.incidents));
 		else if (!regional.length) li.append(el('p', 'vs-desc', v.description));
 		return li;
 	}
 
 	function render(root, data, state) {
+		state.data = data;
 		const home = root.dataset.home || null;
-		const vendors = sortVendors(data.vendors, home);
+		// Selected tile becomes the view region for banner, sort order and rows.
+		const view = state.selected ?? home;
+		const vendors = sortVendors(data.vendors, view);
 		const list = el('ul', 'vs-list');
-		list.append(...vendors.map((v) => row(v, home)));
-		const meta = el('p', 'vs-meta', `Checked ${ago(data.checked)} \u00b7 refreshes every minute`);
+		list.append(...vendors.map((v) => row(v, view)));
+		const meta = el('p', 'vs-meta', `Status data updated ${stamp(data.checked)}`);
 		if (Date.now() - new Date(data.checked) > STALE_MS) meta.prepend(el('span', 'vs-stale', 'Data may be stale. '));
-		root.replaceChildren(banner(vendors, home), ...regionMap(vendors, home, state), list, meta);
+		const select = (id) => {
+			state.selected = id;
+			render(root, state.data, state);
+			root.querySelector(`.vs-tile[data-region="${id}"]`)?.focus(); // re-render drops focus
+		};
+		root.replaceChildren(banner(vendors, view), ...regionMap(vendors, home, view, select), list, meta);
 		root.setAttribute('aria-busy', 'false');
 	}
 
